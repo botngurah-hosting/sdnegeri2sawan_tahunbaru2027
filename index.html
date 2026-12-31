@@ -110,21 +110,46 @@ function ledakan(r){
 // Ubah tulisan menjadi titik-titik kembang api
 function bentukTulisan(cx, cy){
   const k = document.createElement('canvas'), g = k.getContext('2d', {willReadFrequently: true});
-  const baris = w < 700 ? ['SD NEGERI', '2 SAWAN'] : ['SD NEGERI 2 SAWAN'];
+  // Pecah tulisan panjang menjadi beberapa baris sesuai lebar layar
+  const maks = w < 700 ? 16 : 32;
+  const baris = [];
+  daftar[giliran].split(' ').forEach(kata => {
+    const akhir = baris.length - 1;
+    if (akhir >= 0 && (baris[akhir] + ' ' + kata).length <= maks) baris[akhir] += ' ' + kata;
+    else baris.push(kata);
+  });
   g.font = '900 100px Arial';
   const lebar = Math.max(...baris.map(b => g.measureText(b).width));
-  const uk = Math.min(100 * w * 0.9 / lebar, h * (baris.length > 1 ? 0.11 : 0.16));
+  const uk = Math.min(100 * w * 0.92 / lebar, h * (baris.length > 2 ? 0.08 : baris.length > 1 ? 0.11 : 0.16));
   k.width = w; k.height = Math.ceil(uk * 1.15 * baris.length);
   g.font = '900 ' + uk + 'px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
   baris.forEach((b, i) => g.fillText(b, w / 2, uk * 1.15 * (i + 0.5)));
-  const data = g.getImageData(0, 0, k.width, k.height).data, jarak = Math.max(3, Math.round(uk / 20));
+  const data = g.getImageData(0, 0, k.width, k.height).data, jarak = Math.max(2, Math.round(uk / 20));
   tulisan = [];
   for (let py = 0; py < k.height; py += jarak) for (let px = 0; px < k.width; px += jarak) {
     if (data[(py * k.width + px) * 4 + 3] > 128) tulisan.push({tx: px - w / 2, ty: py - k.height / 2, z: acak(-12, 12), cx, cy, warna: 25 + px / w * 320, jatuh: acak(0.3, 1.5)});
   }
   mulaiTulisan = performance.now();
 }
-function kembangTulisan(){ const cy = h * 0.18; luncurkan(w / 2, cy, () => bentukTulisan(w / 2, cy)); }
+const daftar = [
+  'SD NEGERI 2 SAWAN',
+  'I Gusti Kadek Sinaryati, S.Pd.SD',
+  'I Made Darsana, S.Pd.SD',
+  'Ni Made Lindayani, S.Pd',
+  'Komang Juli Astari, S.Pd',
+  'Putu Eka Trisnawati, S.Pd',
+  'Ni Kadek Evy Susanti, S.Pd',
+  'Luh Putu Suciartini, S.Pd',
+  'Komang Tri Purnami, S.Pd.H',
+  'Putu Ngurah Arya Darma Sugiartha, S.Pd',
+  'Putu Rastika'
+];
+let giliran = 0, berikut = 0;
+function kembangTulisan(){
+  const cy = h * 0.18, urutan = berikut;
+  berikut = (berikut + 1) % daftar.length;
+  luncurkan(w / 2, cy, () => { giliran = urutan; bentukTulisan(w / 2, cy); });
+}
 
 // Proyeksi 3D: makin dekat makin besar
 function gambarTitik(cx, cy, px, py, pz, r, warna){
@@ -165,11 +190,11 @@ function gambar(t){
   });
 
   const usia = (t - mulaiTulisan) / 1000;
-  if (usia > 8) tulisan = [];
+  if (usia > 5.5) tulisan = [];
   if (tulisan.length) {
     const mekar = 1 - Math.pow(1 - Math.min(1, Math.max(0, usia / 1.2)), 3);
     const sudut = Math.sin(usia * 1.1) * 0.35, cs = Math.cos(sudut), sn = Math.sin(sudut);
-    const gugur = Math.max(0, usia - 6);
+    const gugur = Math.max(0, usia - 3.8);
     tulisan.forEach(p => {
       const px = p.tx * mekar, py = p.ty * mekar + gugur * gugur * 60 * p.jatuh;
       const alfa = Math.max(0, 1 - gugur / 2) * acak(0.6, 1);
@@ -182,7 +207,7 @@ requestAnimationFrame(gambar);
 
 setInterval(() => { luncurkan(); luncurkan(); if (pesta) { luncurkan(); luncurkan(); } }, 850);
 setTimeout(kembangTulisan, 500);
-setInterval(kembangTulisan, 9000);
+setInterval(kembangTulisan, 6000);
 addEventListener('pointerdown', e => { for (let i = 0; i < 3; i++) luncurkan(e.clientX + acak(-80, 80), e.clientY + acak(-60, 60)); });
 hitung();
 setInterval(hitung, 250);
