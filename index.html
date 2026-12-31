@@ -23,6 +23,8 @@ h1{font-family:Georgia,serif;font-size:clamp(1.6rem,4.5vw,3rem);text-shadow:0 0 
 body,main{min-height:100svh}
 canvas{height:100lvh}
 body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#musik{position:relative;z-index:3}
+#tombolMusik{padding:10px 22px;border:1px solid #ffd70099;border-radius:999px;background:#3b2d7a;color:#ffd700;font:700 1rem 'Segoe UI',Arial,sans-serif;cursor:pointer}
 @media (max-width:600px){
   main{gap:1.6vh;padding:30vh 12px calc(3vh + env(safe-area-inset-bottom))}
   .tahun{font-size:28vw}
@@ -54,10 +56,30 @@ body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   </div>
   <p class='pesan' id='pesan'></p>
   <div class='sekolah'>Keluarga Besar<br>SD Negeri 2 Sawan</div>
+  <div id='musik'><button type='button' id='tombolMusik'>&#9835; Putar Musik</button></div>
 </main>
 <script>
 const el = id => document.getElementById(id);
 const acak = (a, b) => a + Math.random() * (b - a);
+
+// Musik saja, dari file lagu.mp3 di folder yang sama
+const lagu = new Audio('lagu.mp3');
+lagu.loop = true;
+
+// Coba putar otomatis; jika diblokir browser, putar saat halaman pertama kali diklik
+function mulaiDariKlik(e){
+  if (e.target.id !== 'tombolMusik') lagu.play().catch(() => {});
+}
+addEventListener('click', mulaiDariKlik);
+lagu.addEventListener('playing', () => removeEventListener('click', mulaiDariKlik), {once: true});
+lagu.play().catch(() => {});
+const tombol = el('tombolMusik');
+tombol.addEventListener('click', () => {
+  if (lagu.paused) lagu.play().catch(() => { tombol.textContent = 'File lagu.mp3 tidak bisa diputar'; });
+  else lagu.pause();
+});
+lagu.addEventListener('playing', () => { tombol.textContent = '\u275A\u275A Jeda Musik'; });
+lagu.addEventListener('pause', () => { tombol.textContent = '\u266B Putar Musik'; });
 
 const teks = 'Selamat Tahun Baru 2027! Semoga di tahun yang baru ini kita semua diberikan kesehatan, kebahagiaan, dan kesuksesan. Mari terus semangat belajar, berkarya, dan berprestasi bersama.';
 let huruf = 0;
