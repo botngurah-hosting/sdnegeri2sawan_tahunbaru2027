@@ -45,6 +45,7 @@ body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 </head>
 <body>
 <canvas id='langit'></canvas>
+<button type='button' id='pembuka' style='position:fixed;inset:0;width:100%;z-index:10;border:0;background:rgba(2,3,15,.93);color:#ffd700;font:700 1.4rem Georgia,serif;cursor:pointer;padding:24px'>&#127873; Buka Ucapan</button>
 <main>
   <h1 id='judul'>Menyambut Tahun Baru</h1>
   <div class='tahun'>2027</div>
@@ -66,13 +67,15 @@ const acak = (a, b) => a + Math.random() * (b - a);
 const lagu = new Audio('lagu.mp3');
 lagu.loop = true;
 
-// Coba putar otomatis; jika diblokir browser, putar saat halaman pertama kali diklik
-function mulaiDariKlik(e){
-  if (e.target.id !== 'tombolMusik') lagu.play().catch(() => {});
-}
-addEventListener('click', mulaiDariKlik);
-lagu.addEventListener('playing', () => removeEventListener('click', mulaiDariKlik), {once: true});
-lagu.play().catch(() => {});
+// Layar pembuka: satu ketukan menyalakan musik (wajib di HP)
+const pembuka = el('pembuka');
+pembuka.addEventListener('click', () => {
+  lagu.play().catch(() => {});
+  pembuka.remove();
+  ketik();
+  setTimeout(kembangTulisan, 500);
+  setInterval(kembangTulisan, 6000);
+});
 const tombol = el('tombolMusik');
 tombol.addEventListener('click', () => {
   if (lagu.paused) lagu.play().catch(() => { tombol.textContent = 'File lagu.mp3 tidak bisa diputar'; });
@@ -83,7 +86,7 @@ lagu.addEventListener('pause', () => { tombol.textContent = '\u266B Putar Musik'
 
 const teks = 'Selamat Tahun Baru 2027! Semoga di tahun yang baru ini kita semua diberikan kesehatan, kebahagiaan, dan kesuksesan. Mari terus semangat belajar, berkarya, dan berprestasi bersama.';
 let huruf = 0;
-(function ketik(){ el('pesan').textContent = teks.slice(0, ++huruf); if (huruf < teks.length) setTimeout(ketik, 45); })();
+function ketik(){ el('pesan').textContent = teks.slice(0, ++huruf); if (huruf < teks.length) setTimeout(ketik, 45); }
 
 const target = new Date(2027, 0, 1).getTime();
 let pesta = false;
@@ -228,8 +231,6 @@ function gambar(t){
 requestAnimationFrame(gambar);
 
 setInterval(() => { luncurkan(); luncurkan(); if (pesta) { luncurkan(); luncurkan(); } }, 850);
-setTimeout(kembangTulisan, 500);
-setInterval(kembangTulisan, 6000);
 addEventListener('pointerdown', e => { for (let i = 0; i < 3; i++) luncurkan(e.clientX + acak(-80, 80), e.clientY + acak(-60, 60)); });
 hitung();
 setInterval(hitung, 250);
